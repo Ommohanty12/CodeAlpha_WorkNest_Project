@@ -110,9 +110,55 @@ const getAllUsers = async (req, res) => {
   }
 };
 
+// @desc    Update user profile details
+// @route   PUT /api/auth/profile
+// @access  Private
+const updateProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const { name, profession, bio, location, company, skills } = req.body;
+
+    if (name) user.name = name;
+    if (profession !== undefined) user.profession = profession;
+    if (bio !== undefined) user.bio = bio;
+    if (location !== undefined) user.location = location;
+    if (company !== undefined) user.company = company;
+    if (skills !== undefined) {
+      user.skills = Array.isArray(skills) 
+        ? skills 
+        : skills.split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      data: {
+        _id: user.id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+        profession: user.profession,
+        bio: user.bio,
+        location: user.location,
+        company: user.company,
+        skills: user.skills,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
   getMe,
   getAllUsers,
+  updateProfile,
 };

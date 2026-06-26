@@ -1,20 +1,23 @@
 import React, { useState } from 'react';
 import TaskCard from './TaskCard';
-import { Plus, CheckSquare, Clock, CheckCircle } from 'lucide-react';
+import { Plus, Trash2, Edit2, Check } from 'lucide-react';
 
-const Column = ({ title, status, tasks, onAddTask, onUpdateTaskStatus, onDeleteTask, onOpenTaskDetails }) => {
+const Column = ({
+  columnId,
+  title,
+  tasks,
+  onAddTask,
+  onUpdateTaskStatus,
+  onDeleteTask,
+  onOpenTaskDetails,
+  onRenameColumn,
+  onDeleteColumn,
+}) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [isAddingInline, setIsAddingInline] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-
-  const statusIcons = {
-    todo: { icon: CheckSquare, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-    inprogress: { icon: Clock, color: 'text-amber-400', bg: 'bg-amber-500/10' },
-    done: { icon: CheckCircle, color: 'text-emeraldAccent-400', bg: 'bg-emeraldAccent-500/10' },
-  };
-
-  const IconInfo = statusIcons[status];
-  const StatusIcon = IconInfo.icon;
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [renameValue, setRenameValue] = useState(title);
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -30,21 +33,46 @@ const Column = ({ title, status, tasks, onAddTask, onUpdateTaskStatus, onDeleteT
     setIsDragOver(false);
     const taskId = e.dataTransfer.getData('text/plain');
     if (taskId) {
-      onUpdateTaskStatus(taskId, status);
+      // Place task card at the end of the column tasks list
+      onUpdateTaskStatus(taskId, columnId, tasks.length);
+    }
+  };
+
+  const handleDropOnCardSlot = (draggedTaskId, targetTaskId, targetOrder) => {
+    if (draggedTaskId !== targetTaskId) {
+      onUpdateTaskStatus(draggedTaskId, columnId, targetOrder);
     }
   };
 
   const handleQuickAdd = async (e) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-    
+
     await onAddTask({
       title: newTitle.trim(),
-      status: status,
+      columnId,
     });
-    
+
     setNewTitle('');
     setIsAddingInline(false);
+  };
+
+  const handleSaveRename = (e) => {
+    e.preventDefault();
+    if (renameValue.trim() && renameValue.trim() !== title) {
+      onRenameColumn(renameValue.trim());
+    }
+    setIsEditingTitle(false);
+  };
+
+  const handleDeleteColumn = () => {
+    if (
+      window.confirm(
+        `Are you sure you want to delete column "${title}"? This will delete all tasks inside it.`
+      )
+    ) {
+      onDeleteColumn();
+    }
   };
 
   return (
@@ -52,26 +80,59 @@ const Column = ({ title, status, tasks, onAddTask, onUpdateTaskStatus, onDeleteT
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`w-full md:w-80 flex flex-col max-h-[calc(100vh-12rem)] rounded-2xl border bg-dark-900/40 p-4 transition-all duration-300 ${
+      className={`w-full md:w-80 flex flex-col max-h-[calc(100vh-12rem)] rounded-2xl border bg-dark-900/40 p-4 transition-all duration-300 shrink-0 ${
         isDragOver
-          ? 'border-emeraldAccent-500/30 bg-emeraldAccent-500/5 shadow-glass-glow'
+          ? 'border-indigoAccent-500/30 bg-indigoAccent-500/5 shadow-glass-glow'
           : 'border-slate-800/80 hover:border-slate-800'
       }`}
     >
       {/* Column Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800/60 mb-4">
-        <div className="flex items-center space-x-2.5">
-          <div className={`p-1.5 rounded-lg ${IconInfo.bg} ${IconInfo.color}`}>
-            <StatusIcon size={14} />
+      <div className="flex items-center justify-between pb-3 border-b border-slate-800/60 mb-4 group/header">
+        {isEditingTitle ? (
+          <form onSubmit={handleSaveRename} className="flex items-center space-x-1.5 flex-1 min-w-0">
+            <input
+              type="text"
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+              autoFocus
+              className="glass-input px-2 py-1 rounded-lg text-xs text-slate-200 flex-1 min-w-0"
+            />
+            <button type="submit" className="p-1 text-emerald-400 hover:bg-emerald-500/10 rounded">
+              <Check size={12} />
+            </button>
+          </form>
+        ) : (
+          <div className="flex items-center space-x-2.5 flex-1 min-w-0">
+            <h3
+              onDoubleClick={() => setIsEditingTitle(true)}
+              className="font-bold text-sm text-slate-200 truncate cursor-pointer hover:text-indigoAccent-400 transition-colors"
+              title="Double click to rename"
+            >
+              {title}
+            </h3>
+            <span className="text-[10px] font-bold bg-slate-800/80 px-2 py-0.5 rounded-full text-slate-400 border border-slate-700/20">
+              {tasks.length}
+            </span>
+            <button
+              onClick={() => setIsEditingTitle(true)}
+              className="opacity-0 group-hover/header:opacity-100 p-1 text-slate-500 hover:text-slate-300 transition-opacity"
+            >
+              <Edit2 size={10} />
+            </button>
           </div>
-          <h3 className="font-bold text-sm text-slate-200">{title}</h3>
-          <span className="text-[10px] font-bold bg-slate-800/80 px-2 py-0.5 rounded-full text-slate-400 border border-slate-700/20">
-            {tasks.length}
-          </span>
-        </div>
+        )}
+
+        {/* Delete Column button */}
+        <button
+          onClick={handleDeleteColumn}
+          className="opacity-0 group-hover/header:opacity-100 p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
+          title="Delete Column"
+        >
+          <Trash2 size={13} />
+        </button>
       </div>
 
-      {/* Task Cards Container */}
+      {/* Task Cards Scroll Container */}
       <div className="flex-1 overflow-y-auto space-y-3 pr-1 pb-4 min-h-[150px]">
         {tasks.map((task) => (
           <TaskCard
@@ -79,6 +140,7 @@ const Column = ({ title, status, tasks, onAddTask, onUpdateTaskStatus, onDeleteT
             task={task}
             onClick={() => onOpenTaskDetails(task)}
             onDelete={onDeleteTask}
+            onDropCard={(draggedId) => handleDropOnCardSlot(draggedId, task._id, task.order)}
           />
         ))}
         {tasks.length === 0 && !isAddingInline && (
@@ -97,7 +159,7 @@ const Column = ({ title, status, tasks, onAddTask, onUpdateTaskStatus, onDeleteT
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             autoFocus
-            className="w-full glass-input px-3.5 py-2 rounded-xl text-xs text-slate-200 focus:text-white"
+            className="w-full glass-input px-3.5 py-2.5 rounded-xl text-xs text-slate-200 focus:text-white"
           />
           <div className="flex justify-end space-x-2 mt-2">
             <button
@@ -112,7 +174,7 @@ const Column = ({ title, status, tasks, onAddTask, onUpdateTaskStatus, onDeleteT
             </button>
             <button
               type="submit"
-              className="px-3 py-1 text-[10px] font-semibold bg-emeraldAccent-500 text-dark-950 rounded-lg transition-colors hover:bg-emeraldAccent-600"
+              className="px-3 py-1 text-[10px] font-semibold bg-indigoAccent-500 text-dark-950 rounded-lg transition-colors hover:bg-indigoAccent-600"
             >
               Add
             </button>
@@ -121,7 +183,7 @@ const Column = ({ title, status, tasks, onAddTask, onUpdateTaskStatus, onDeleteT
       ) : (
         <button
           onClick={() => setIsAddingInline(true)}
-          className="mt-3 flex items-center justify-center space-x-1.5 py-2.5 rounded-xl border border-dashed border-slate-800/60 hover:border-emeraldAccent-500/20 hover:bg-emeraldAccent-500/5 text-xs text-slate-500 hover:text-emeraldAccent-400 transition-all duration-200 font-medium"
+          className="mt-3 flex items-center justify-center space-x-1.5 py-2.5 rounded-xl border border-dashed border-slate-800/60 hover:border-indigoAccent-500/20 hover:bg-indigoAccent-500/5 text-xs text-slate-500 hover:text-indigoAccent-400 transition-all duration-200 font-medium"
         >
           <Plus size={14} />
           <span>Add Task</span>

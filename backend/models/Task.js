@@ -51,15 +51,36 @@ const taskSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
-    status: {
+    column: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Column',
+      required: true,
+    },
+    priority: {
       type: String,
-      enum: ['todo', 'inprogress', 'done'],
-      default: 'todo',
+      enum: ['low', 'medium', 'high'],
+      default: 'medium',
+    },
+    labels: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    order: {
+      type: Number,
+      default: 0,
     },
     dueDate: {
       type: Date,
     },
-    assignee: {
+    assignees: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
     },

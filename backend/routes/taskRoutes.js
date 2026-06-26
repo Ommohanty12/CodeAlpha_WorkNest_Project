@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const {
+  getMyTasks,
   createTask,
   updateTask,
   deleteTask,
@@ -10,6 +11,9 @@ const {
 const { protect } = require('../middleware/authMiddleware');
 
 router.use(protect);
+
+router.route('/my')
+  .get(getMyTasks);
 
 router.route('/')
   .post(createTask);

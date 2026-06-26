@@ -6,13 +6,14 @@ const BoardModal = ({ isOpen, onClose, onCreate }) => {
   const { allUsers, user } = useAuth();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('Work');
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [error, setError] = useState('');
 
   if (!isOpen) return null;
 
-  // Filter out the current logged-in user from the potential board member lists
   const availableMembers = allUsers.filter((u) => u._id !== user?._id);
+  const categoriesList = ['Work', 'Personal', 'Study', 'Other'];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,12 +25,14 @@ const BoardModal = ({ isOpen, onClose, onCreate }) => {
     const res = await onCreate({
       name: name.trim(),
       description: description.trim(),
+      category: category,
       members: selectedMembers,
     });
 
     if (res.success) {
       setName('');
       setDescription('');
+      setCategory('Work');
       setSelectedMembers([]);
       setError('');
       onClose();
@@ -47,8 +50,11 @@ const BoardModal = ({ isOpen, onClose, onCreate }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-950/70 backdrop-blur-sm p-4">
-      <div className="glass-panel w-full max-w-lg rounded-2xl overflow-hidden shadow-glass animate-float-slow">
+    <div
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-dark-950/70 backdrop-blur-sm p-4"
+    >
+      <div className="glass-panel w-full max-w-lg rounded-2xl overflow-hidden shadow-glass animate-float-slow text-slate-100">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b border-slate-800">
           <h2 className="text-xl font-bold text-slate-100">Create New Project Board</h2>
@@ -79,15 +85,42 @@ const BoardModal = ({ isOpen, onClose, onCreate }) => {
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Description</label>
-            <textarea
-              placeholder="Provide a brief overview of this board's goals..."
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full glass-input px-4 py-3 rounded-xl text-slate-200 resize-none focus:text-white"
-            />
+          <div className="grid grid-cols-2 gap-4">
+            {/* Description */}
+            <div className="space-y-1.5 col-span-2 sm:col-span-1">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Description</label>
+              <textarea
+                placeholder="Provide goals..."
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full glass-input px-4 py-3 rounded-xl text-slate-200 resize-none focus:text-white"
+              />
+            </div>
+
+            {/* Category Pill Buttons */}
+            <div className="space-y-1.5 col-span-2 sm:col-span-1">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Project Category</label>
+              <div className="flex bg-slate-950/30 p-1.5 rounded-xl border border-slate-800 w-full gap-1.5">
+                {categoriesList.map((cat) => {
+                  const isSelected = category === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className={`flex-1 text-[10px] py-2 font-bold rounded-lg border transition-all ${
+                        isSelected
+                          ? 'bg-indigoAccent-500/10 text-indigoAccent-400 border-indigoAccent-500/40 shadow-sm'
+                          : 'bg-transparent border-transparent text-slate-500 hover:text-slate-300'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Members Selection */}
@@ -105,14 +138,14 @@ const BoardModal = ({ isOpen, onClose, onCreate }) => {
                       key={member._id}
                       onClick={() => toggleMember(member._id)}
                       className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-colors duration-150 ${
-                        isChecked ? 'bg-emeraldAccent-500/10 text-emeraldAccent-400' : 'hover:bg-slate-800/40 text-slate-400'
+                        isChecked ? 'bg-indigoAccent-500/10 text-indigoAccent-400' : 'hover:bg-slate-800/40 text-slate-400'
                       }`}
                     >
                       <div className="flex items-center space-x-3">
                         <img src={member.avatar} className="w-6 h-6 rounded-full" alt="" />
                         <span className="text-xs font-medium">{member.name}</span>
                       </div>
-                      {isChecked && <Check size={14} className="text-emeraldAccent-400" />}
+                      {isChecked && <Check size={14} className="text-indigoAccent-400" />}
                     </button>
                   );
                 })
@@ -131,7 +164,7 @@ const BoardModal = ({ isOpen, onClose, onCreate }) => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 text-sm font-semibold bg-emeraldAccent-500 hover:bg-emeraldAccent-600 text-dark-950 rounded-xl transition-all duration-300 shadow-accent-glow hover:scale-105"
+              className="px-5 py-2.5 text-sm font-semibold bg-indigoAccent-500 hover:bg-indigoAccent-600 text-dark-950 rounded-xl transition-all duration-300 shadow-accent-glow hover:scale-105"
             >
               Create Board
             </button>

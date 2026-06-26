@@ -1,12 +1,13 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Users, LogOut, FolderKanban, User } from 'lucide-react';
+import { LogOut, FolderKanban, User, CheckSquare } from 'lucide-react';
 
 const Sidebar = ({ currentPage, setCurrentPage }) => {
   const { user, logout } = useAuth();
 
   const menuItems = [
     { id: 'dashboard', name: 'Boards', icon: FolderKanban },
+    { id: 'tasks', name: 'My Tasks', icon: CheckSquare },
     { id: 'profile', name: 'Profile', icon: User },
   ];
 
@@ -15,11 +16,11 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
       <div>
         {/* Logo Section */}
         <div className="p-6 border-b border-slate-800 flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emeraldAccent-600 to-emeraldAccent-400 flex items-center justify-center shadow-accent-glow">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigoAccent-600 to-indigoAccent-400 flex items-center justify-center shadow-accent-glow">
             <span className="font-black text-xl text-dark-950">W</span>
           </div>
           <div>
-            <h1 className="font-extrabold text-lg bg-gradient-to-r from-emeraldAccent-400 to-white bg-clip-text text-transparent">WorkNest</h1>
+            <h1 className="font-extrabold text-lg bg-gradient-to-r from-indigoAccent-400 to-white bg-clip-text text-transparent">WorkNest</h1>
             <p className="text-[10px] text-slate-500 font-medium">OM MOHANTY CREATIONS</p>
           </div>
         </div>
@@ -35,7 +36,7 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
                 onClick={() => setCurrentPage(item.id)}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300 ${
                   isActive
-                    ? 'bg-emeraldAccent-500/10 text-emeraldAccent-400 border-l-4 border-emeraldAccent-500 font-semibold shadow-glass-glow'
+                    ? 'bg-indigoAccent-500/10 text-indigoAccent-400 border-l-4 border-indigoAccent-500 font-semibold shadow-glass-glow'
                     : 'text-slate-400 hover:bg-slate-800/40 hover:text-slate-100'
                 }`}
               >
@@ -54,7 +55,7 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
             <img
               src={user.avatar}
               alt={user.name}
-              className="w-10 h-10 rounded-full border border-emeraldAccent-500/30 object-cover shadow-sm"
+              className="w-10 h-10 rounded-full border border-indigoAccent-500/30 object-cover shadow-sm"
             />
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold truncate text-slate-200">{user.name}</h2>

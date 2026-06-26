@@ -10,6 +10,7 @@ export const BoardProvider = ({ children }) => {
   const { token, user } = useAuth();
   const [boards, setBoards] = useState([]);
   const [activeBoard, setActiveBoard] = useState(null);
+  const [activeBoardColumns, setActiveBoardColumns] = useState([]);
   const [activeBoardTasks, setActiveBoardTasks] = useState([]);
   const [boardsLoading, setBoardsLoading] = useState(false);
   const [activeBoardLoading, setActiveBoardLoading] = useState(false);
@@ -67,17 +68,21 @@ export const BoardProvider = ({ children }) => {
     Authorization: `Bearer ${token}`,
   });
 
-  // Fetch all boards user has access to
-  const fetchBoards = async () => {
+  // Fetch all boards user has access to (supports search query and category filtering)
+  const fetchBoards = async (search = '', category = 'All') => {
     if (!token) return;
     setBoardsLoading(true);
     try {
-      const res = await fetch(`${API_URL}/boards`, {
+      const queryParams = new URLSearchParams();
+      if (search) queryParams.append('search', search);
+      if (category) queryParams.append('category', category);
+
+      const res = await fetch(`${API_URL}/boards?${queryParams.toString()}`, {
         headers: getHeaders(),
       });
       const data = await res.json();
       if (data.success) {
-        setBoards = setBoards(data.data);
+        setBoards(data.data);
       }
     } catch (err) {
       console.error('Error fetching boards:', err);
@@ -86,31 +91,7 @@ export const BoardProvider = ({ children }) => {
     }
   };
 
-  // Fixed setter logic (handling possible state naming clash)
-  const setBoardsList = (data) => {
-    setBoards(data);
-  };
-
-  // Fetch all boards helper (cleaner)
-  const loadBoards = async () => {
-    if (!token) return;
-    setBoardsLoading(true);
-    try {
-      const res = await fetch(`${API_URL}/boards`, {
-        headers: getHeaders(),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setBoardsList(data.data);
-      }
-    } catch (err) {
-      console.error('Error fetching boards:', err);
-    } finally {
-      setBoardsLoading(false);
-    }
-  };
-
-  // Fetch Board Details (including its tasks)
+  // Fetch Board Details (including its columns and tasks)
   const fetchBoardDetails = async (boardId) => {
     if (!token) return;
     setActiveBoardLoading(true);
@@ -121,7 +102,8 @@ export const BoardProvider = ({ children }) => {
       const data = await res.json();
       if (data.success) {
         setActiveBoard(data.data.board);
-        setActiveBoardTasks(data.data.tasks);
+        setActiveBoardColumns(data.data.columns || []);
+        setActiveBoardTasks(data.data.tasks || []);
       }
     } catch (err) {
       console.error('Error fetching board details:', err);
@@ -130,7 +112,7 @@ export const BoardProvider = ({ children }) => {
     }
   };
 
-  // Silent refresh of active board details for Socket.io syncing (no loaders)
+  // Silent refresh of active board details for Socket.io syncing
   const silentRefreshBoard = async (boardId) => {
     if (!token || !boardId) return;
     try {
@@ -140,7 +122,8 @@ export const BoardProvider = ({ children }) => {
       const data = await res.json();
       if (data.success) {
         setActiveBoard(data.data.board);
-        setActiveBoardTasks(data.data.tasks);
+        setActiveBoardColumns(data.data.columns || []);
+        setActiveBoardTasks(data.data.tasks || []);
       }
     } catch (err) {
       console.error('Error in silent board refresh:', err);
@@ -166,6 +149,30 @@ export const BoardProvider = ({ children }) => {
     }
   };
 
+  // Update Board (adding/removing board members)
+  const updateBoard = async (boardId, boardData) => {
+    try {
+      const res = await fetch(`${API_URL}/boards/${boardId}`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify(boardData),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setBoards((prev) =>
+          prev.map((b) => (b._id === boardId ? data.data : b))
+        );
+        if (activeBoard && activeBoard._id === boardId) {
+          setActiveBoard(data.data);
+        }
+        return { success: true, data: data.data };
+      }
+      return { success: false, message: data.message };
+    } catch (err) {
+      return { success: false, message: 'Failed to update board' };
+    }
+  };
+
   // Delete Board
   const deleteBoard = async (boardId) => {
     try {
@@ -178,6 +185,7 @@ export const BoardProvider = ({ children }) => {
         setBoards((prev) => prev.filter((b) => b._id !== boardId));
         if (activeBoard && activeBoard._id === boardId) {
           setActiveBoard(null);
+          setActiveBoardColumns([]);
           setActiveBoardTasks([]);
         }
         return { success: true };
@@ -185,6 +193,71 @@ export const BoardProvider = ({ children }) => {
       return { success: false, message: data.message };
     } catch (err) {
       return { success: false, message: 'Failed to delete board' };
+    }
+  };
+
+  // Create Column
+  const createColumn = async (columnName) => {
+    try {
+      const res = await fetch(`${API_URL}/columns`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          boardId: activeBoard._id,
+          name: columnName,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setActiveBoardColumns((prev) => [...prev, data.data]);
+        emitBoardUpdate();
+        return { success: true, data: data.data };
+      }
+      return { success: false, message: data.message };
+    } catch (err) {
+      return { success: false, message: 'Failed to create column' };
+    }
+  };
+
+  // Update Column Name or Sorting Order
+  const updateColumn = async (columnId, columnData) => {
+    try {
+      const res = await fetch(`${API_URL}/columns/${columnId}`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        body: JSON.stringify(columnData),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setActiveBoardColumns((prev) =>
+          prev.map((c) => (c._id === columnId ? data.data : c))
+        );
+        emitBoardUpdate();
+        return { success: true, data: data.data };
+      }
+      return { success: false, message: data.message };
+    } catch (err) {
+      return { success: false, message: 'Failed to update column' };
+    }
+  };
+
+  // Delete Column
+  const deleteColumn = async (columnId) => {
+    try {
+      const res = await fetch(`${API_URL}/columns/${columnId}`, {
+        method: 'DELETE',
+        headers: getHeaders(),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setActiveBoardColumns((prev) => prev.filter((c) => c._id !== columnId));
+        setActiveBoardTasks((prev) => prev.filter((t) => t.column !== columnId));
+        emitBoardUpdate();
+        return { success: true };
+      }
+      return { success: false, message: data.message };
+    } catch (err) {
+      return { success: false, message: 'Failed to delete column' };
     }
   };
 
@@ -201,7 +274,7 @@ export const BoardProvider = ({ children }) => {
       });
       const data = await res.json();
       if (data.success) {
-        setActiveBoardTasks((prev) => [data.data, ...prev]);
+        setActiveBoardTasks((prev) => [...prev, data.data]);
         emitBoardUpdate();
         return { success: true, data: data.data };
       }
@@ -211,13 +284,14 @@ export const BoardProvider = ({ children }) => {
     }
   };
 
-  // Update Task (including dragging status update)
+  // Update Task (optimistic UI for dragging, re-fetches ordered items on callback)
   const updateTask = async (taskId, taskData) => {
-    // Optimistic UI updates for dragging to keep interactions snappy
     const previousTasks = [...activeBoardTasks];
-    if (taskData.status && !taskData.title) {
+
+    // Optimistic UI update for status (columnId) transitions
+    if (taskData.columnId && !taskData.title && taskData.order === undefined) {
       setActiveBoardTasks((prev) =>
-        prev.map((t) => (t._id === taskId ? { ...t, status: taskData.status } : t))
+        prev.map((t) => (t._id === taskId ? { ...t, column: taskData.columnId } : t))
       );
     }
 
@@ -229,13 +303,11 @@ export const BoardProvider = ({ children }) => {
       });
       const data = await res.json();
       if (data.success) {
-        setActiveBoardTasks((prev) =>
-          prev.map((t) => (t._id === taskId ? data.data : t))
-        );
+        // Silent refresh is critical here because card orders in siblings change
+        await silentRefreshBoard(activeBoard._id);
         emitBoardUpdate();
         return { success: true, data: data.data };
       } else {
-        // Rollback on error
         setActiveBoardTasks(previousTasks);
         return { success: false, message: data.message };
       }
@@ -312,13 +384,18 @@ export const BoardProvider = ({ children }) => {
       value={{
         boards,
         activeBoard,
+        activeBoardColumns,
         activeBoardTasks,
         boardsLoading,
         activeBoardLoading,
-        fetchBoards: loadBoards,
+        fetchBoards,
         fetchBoardDetails,
         createBoard,
+        updateBoard,
         deleteBoard,
+        createColumn,
+        updateColumn,
+        deleteColumn,
         createTask,
         updateTask,
         deleteTask,

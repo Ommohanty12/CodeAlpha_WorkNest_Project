@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, LogIn, ArrowRight } from 'lucide-react';
+import { Mail, Lock, LogIn, ArrowRight, ArrowLeft } from 'lucide-react';
 
 const Login = ({ setCurrentPage }) => {
   const { login } = useAuth();
@@ -31,16 +31,26 @@ const Login = ({ setCurrentPage }) => {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden bg-dark-950">
+      {/* Back to Home Button */}
+      <button
+        type="button"
+        onClick={() => setCurrentPage('landing')}
+        className="absolute top-6 left-6 z-20 flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-indigoAccent-500/30 text-slate-400 hover:text-indigoAccent-400 transition-all duration-200 text-xs font-semibold backdrop-blur-md"
+      >
+        <ArrowLeft size={14} />
+        <span>Back to Home</span>
+      </button>
+
       {/* Background Decorative Glowing Shapes */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-emeraldAccent-500/10 rounded-full blur-3xl animate-float-slow" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-emeraldAccent-600/5 rounded-full blur-3xl animate-float-slower" />
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigoAccent-500/10 rounded-full blur-3xl animate-float-slow" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigoAccent-600/5 rounded-full blur-3xl animate-float-slower" />
 
       {/* Login Card */}
       <div className="glass-panel w-full max-w-md p-8 rounded-3xl shadow-glass border-slate-800/80 relative z-10">
         
         {/* Header Logo */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-emeraldAccent-600 to-emeraldAccent-400 flex items-center justify-center shadow-accent-glow mb-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-indigoAccent-600 to-indigoAccent-400 flex items-center justify-center shadow-accent-glow mb-4">
             <span className="font-black text-2xl text-dark-950">W</span>
           </div>
           <h2 className="text-2xl font-extrabold bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
@@ -96,7 +106,7 @@ const Login = ({ setCurrentPage }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center space-x-2 py-3.5 rounded-xl bg-emeraldAccent-500 hover:bg-emeraldAccent-600 disabled:opacity-50 text-dark-950 font-bold transition-all duration-300 shadow-accent-glow hover:scale-[1.02] text-xs uppercase tracking-wider"
+            className="w-full flex items-center justify-center space-x-2 py-3.5 rounded-xl bg-indigoAccent-500 hover:bg-indigoAccent-600 disabled:opacity-50 text-dark-950 font-bold transition-all duration-300 shadow-accent-glow hover:scale-[1.02] text-xs uppercase tracking-wider"
           >
             {loading ? (
               <span>Signing In...</span>
@@ -115,7 +125,7 @@ const Login = ({ setCurrentPage }) => {
             Don't have a WorkNest account?{' '}
             <button
               onClick={() => setCurrentPage('register')}
-              className="text-emeraldAccent-400 hover:text-emeraldAccent-300 font-bold inline-flex items-center space-x-1 hover:underline"
+              className="text-indigoAccent-400 hover:text-indigoAccent-300 font-bold inline-flex items-center space-x-1 hover:underline"
             >
               <span>Create one now</span>
               <ArrowRight size={10} />

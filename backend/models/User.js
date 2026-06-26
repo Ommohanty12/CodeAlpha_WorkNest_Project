@@ -30,6 +30,26 @@ const userSchema = new mongoose.Schema(
         return `https://api.dicebear.com/7.x/initials/svg?seed=${encodedName}&backgroundColor=10b981`;
       },
     },
+    profession: {
+      type: String,
+      default: '',
+    },
+    bio: {
+      type: String,
+      default: '',
+    },
+    location: {
+      type: String,
+      default: '',
+    },
+    company: {
+      type: String,
+      default: '',
+    },
+    skills: {
+      type: [String],
+      default: [],
+    },
   },
   {
     timestamps: true,

@@ -124,6 +124,33 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Update User Profile
+  const updateProfile = async (profileData) => {
+    try {
+      const res = await fetch(`${API_URL}/auth/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(profileData),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        setUser({ ...data.data, token });
+        // Refresh allUsers list
+        fetchAllUsers(token);
+        return { success: true, data: data.data };
+      } else {
+        return { success: false, message: data.message };
+      }
+    } catch (err) {
+      return { success: false, message: 'Server connection failed' };
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -134,6 +161,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        updateProfile,
         fetchAllUsers: () => fetchAllUsers(token),
       }}
     >

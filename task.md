@@ -1,0 +1,46 @@
+# Task Checklist - WorkNest Project Management Tool
+
+- `[x]` Initialize project directories and install dependencies
+  - `[x]` Initialize `backend/` and install Express, Mongoose, JWT, bcryptjs, socket.io, cors, dotenv
+  - `[x]` Initialize `frontend/` using Vite + React
+  - `[x]` Install Tailwind CSS, Framer Motion, Lucide React, Socket.io-client in frontend
+- `[x]` Implement Backend (MVC)
+  - `[x]` Database Connection (`backend/config/db.js`)
+  - `[x]` Mongoose Models (`User`, `Board`, `Task`)
+  - `[x]` Authentication Controller & Routes (JWT & Password Hashing)
+  - `[x]` Board Controller & Routes
+  - `[x]` Task & Comment Controller & Routes
+  - `[x]` Setup Express App & Socket.io integration (`backend/server.js`)
+- `[x]` Implement Frontend Structure & State
+  - `[x]` Context Providers (`AuthContext`, `BoardContext`)
+  - `[x]` Main Routing & Navigation structure
+- `[x]` Implement Frontend Pages (Dark Theme & Emerald Glassmorphism)
+  - `[x]` Login & Signup Pages
+  - `[x]` Dashboard (Board selection & creation)
+  - `[x]` BoardView (Kanban layout, To Do, In Progress, Done)
+- `[x]` Implement Frontend Components
+  - `[x]` Sidebar (Navigation, profile summary, logout)
+  - `[x]` Column (Kanban column drop-zone)
+  - `[x]` TaskCard (Draggable glass container, metadata view)
+  - `[x]` TaskModal (Detail editor, comment section, activity log)
+  - `[x]` BoardModal (New board creation dialog)
+- `[x]` Enterprise SaaS Upgrade (New Scope)
+  - `[x]` Create Column model (`backend/models/Column.js`)
+  - `[x]` Update Board model with categories (`backend/models/Board.js`)
+  - `[x]` Update Task model with column reference, priorities, labels, and order (`backend/models/Task.js`)
+  - `[x]` Create Column Controller (`backend/controllers/columnController.js`) and routes (`backend/routes/columnRoutes.js`)
+  - `[x]` Update Board Controller (`backend/controllers/boardController.js`) with default columns, categories, and search
+  - `[x]` Update Task Controller (`backend/controllers/taskController.js`) to handle dynamic columns and reordering
+  - `[x]` Mount Column routes in `backend/server.js`
+  - `[x]` Update `BoardContext.jsx` with active columns state and column CRUD operations
+  - `[x]` Update `Dashboard.jsx` with project category filtering and search
+  - `[x]` Update `BoardModal.jsx` to select categories
+  - `[x]` Update `BoardView.jsx` and `Column.jsx` to render dynamic columns, add/delete columns, and drag-and-drop reordering
+  - `[x]` Update `TaskCard.jsx` to render priority badges and label pills
+  - `[x]` Update `TaskModal.jsx` to support priority selector, label updates, and column moves
+  - `[x]` Run build compilation (`npm run build`)
+  - `[x]` Update walkthrough documentation (`walkthrough.md`)
+- `[x]` Verification & Polishing
+  - `[x]` Verify dynamic column addition/deletion
+  - `[x]` Verify task reordering within columns
+  - `[x]` Verify dashboard search and category filtering

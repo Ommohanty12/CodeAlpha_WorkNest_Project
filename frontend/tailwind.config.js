@@ -8,27 +8,27 @@ export default {
     extend: {
       colors: {
         dark: {
-          950: '#060911', // Deep dark backdrop
-          900: '#0b0f19', // Main panel dark
-          800: '#121826', // Container dark
-          700: '#1a2336', // Border / Card hover dark
-          600: '#25324d',
+          950: '#060813', // Deep indigo-tinted dark background
+          900: '#0c0f1e', // Main panel dark
+          800: '#13192b', // Container dark
+          700: '#1c243c', // Border / Card hover dark
+          600: '#263050',
         },
-        emeraldAccent: {
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981', // Main Accent
-          600: '#059669',
-          700: '#047857',
+        indigoAccent: {
+          300: '#a5b4fc', // Indigo 300
+          400: '#818cf8', // Indigo 400
+          500: '#6366f1', // Primary Indigo Accent
+          600: '#4f46e5',
+          700: '#4338ca',
         }
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       boxShadow: {
-        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-        'glass-glow': '0 0 20px 2px rgba(16, 185, 129, 0.15)',
-        'accent-glow': '0 0 15px 1px rgba(16, 185, 129, 0.4)',
+        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.45)',
+        'glass-glow': '0 0 20px 2px rgba(99, 102, 241, 0.12)',
+        'accent-glow': '0 0 15px 1px rgba(99, 102, 241, 0.35)',
       },
       borderWidth: {
         'glass': '1px',

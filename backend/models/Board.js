@@ -12,6 +12,11 @@ const boardSchema = new mongoose.Schema(
       type: String,
       maxlength: [500, 'Description cannot be more than 500 characters'],
     },
+    category: {
+      type: String,
+      enum: ['Personal', 'Work', 'Study', 'Other'],
+      default: 'Work',
+    },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
